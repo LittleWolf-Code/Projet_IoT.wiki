@@ -25,7 +25,6 @@ Ce qu’il ENVOIE :
 * Les données vers MQTT
 * Les commandes vers les motes (ESP-NOW)
 
-
-
-
+***
+Schéma:
 M <-> S <-> MQTT
