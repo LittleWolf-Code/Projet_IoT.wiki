@@ -1,0 +1,54 @@
+
+Web: http://localhost:3000
+Connecting to MQTT broker: mqtt://172.18.32.43:1883
+MQTT connected
+Client connected: -iSMLo4vgimC2Z8QAAAB
+Subscribed to esp32/#
+Client disconnected: -iSMLo4vgimC2Z8QAAAB
+Client connected: HVn1uutqxqondj2RAAAD
+Client disconnected: HVn1uutqxqondj2RAAAD
+Client connected: YOkmNNwr8lPjpcq0AAAF
+Client disconnected: YOkmNNwr8lPjpcq0AAAF
+Client connected: I1rEs_m9tNs2oqRAAAAH
+Client disconnected: I1rEs_m9tNs2oqRAAAAH
+Client connected: wz-3QllVVY_5qEYDAAAJ
+Client disconnected: wz-3QllVVY_5qEYDAAAJ
+Client connected: 3zLjQ7coyI5Vjbc3AAAL
+Client disconnected: 3zLjQ7coyI5Vjbc3AAAL
+Client connected: Bn5kkjBnS-u1SAzLAAAN
+Client disconnected: Bn5kkjBnS-u1SAzLAAAN
+Client connected: 5WlwNJFRhNVwLxR0AAAP
+Client disconnected: 5WlwNJFRhNVwLxR0AAAP
+Client connected: 5bMJ3XFOQpLcOcruAAAR
+Client disconnected: 5bMJ3XFOQpLcOcruAAAR
+Client connected: j2xT--mo5cF4IbYnAAAT
+Client disconnected: j2xT--mo5cF4IbYnAAAT
+Client connected: TI0CPVuT5C3cJgu3AAAV
+Client disconnected: TI0CPVuT5C3cJgu3AAAV
+Client connected: wY5bYU28pCiSfeARAAAX
+Client disconnected: wY5bYU28pCiSfeARAAAX
+Client connected: _gxurYRyncUl_i0VAAAZ
+Client disconnected: _gxurYRyncUl_i0VAAAZ
+Client connected: Jrj9rATHMVTPOi6YAAAb
+Client disconnected: Jrj9rATHMVTPOi6YAAAb
+Client connected: 29Ajww-psTqPDvOeAAAd
+Client disconnected: 29Ajww-psTqPDvOeAAAd
+Client connected: 0EfbZ4deX-F0foSuAAAf
+Client disconnected: 0EfbZ4deX-F0foSuAAAf
+Client connected: 9gFyuMDuTHwSd61TAAAh
+Client disconnected: 9gFyuMDuTHwSd61TAAAh
+Client connected: bGK5n0e1APTej1nCAAAj
+Client disconnected: bGK5n0e1APTej1nCAAAj
+Client connected: d1I8qlXby0vI1bRzAAAl
+Client disconnected: d1I8qlXby0vI1bRzAAAl
+Client connected: jIg2qkApBROZ2DnBAAAn
+Client disconnected: jIg2qkApBROZ2DnBAAAn
+Client connected: zBxdiqrNlPnVskDeAAAp
+Client disconnected: zBxdiqrNlPnVskDeAAAp
+Client connected: _4W_M4qLKpyAlHxFAAAr
+Client disconnected: _4W_M4qLKpyAlHxFAAAr
+Client connected: NruWo8UphGwRiZwaAAAt
+Client disconnected: NruWo8UphGwRiZwaAAAt
+Client connected: 5Hobc2SxHJTfm35-AAAv
+Client disconnected: 5Hobc2SxHJTfm35-AAAv
+Client connected: mmN4oaODZQGzc1hIAAAx
