@@ -166,7 +166,7 @@ Les données collectées sont stockées, exploitées et affichées via un site w
         ↓
 [Collecte / stockage / site web]
         ↓
-[Professionnel de santé]
+[Professionnel de santé]```
 
 ### 2.7 Résultat attendu
 
