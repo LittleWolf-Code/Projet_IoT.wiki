@@ -167,3 +167,98 @@ Les données collectées sont stockées, exploitées et affichées via un site w
 [Collecte / stockage / site web]
         ↓
 [Professionnel de santé]
+### 2.7 Résultat attendu
+
+Le résultat attendu est un système capable de fournir une vision exploitable du parcours patient à l’échelle des zones de l’établissement.
+
+L’objectif n’est pas une géolocalisation fine au mètre près, mais une détection de présence par zone permettant :
+
+- d’observer les déplacements ;
+- de reconstituer les parcours ;
+- de mesurer les temps de passage ;
+- d’aider à l’optimisation des flux hospitaliers.
+
+---
+
+## 3. Hypothèses de travail
+
+À partir des informations actuellement disponibles, les hypothèses de travail suivantes sont retenues.
+
+### 3.1 Hypothèses générales
+
+- Chaque patient porte une balise BLE diffusant un identifiant technique pseudonymisé.
+- Les motes ESP32 sont fixes et associés à une zone physique déterminée.
+- Le Sink est un ESP32 passerelle chargé de centraliser les données du réseau local.
+- Les motes communiquent uniquement via **ESP-NOW**.
+- Les motes n’ont pas d’accès Internet direct.
+- Le Sink est le seul point de passage entre le réseau local ESP-NOW et la couche applicative.
+- Les informations sont affichées sur un site web accessible aux professionnels de santé autorisés.
+
+### 3.2 Hypothèses sur les rôles des nœuds
+
+Deux grands types de nœuds sont distingués :
+
+- **motes routeurs** : nœuds capables d’envoyer leurs propres données et de relayer celles d’autres nœuds ;
+- **motes feuilles** : nœuds terminaux capables d’émettre leurs propres données mais dépendants d’un routeur pour atteindre le Sink.
+
+Le Sink joue un rôle particulier :
+
+- il reçoit les données des motes ;
+- il transmet les données vers MQTT ou la couche de collecte ;
+- il reçoit des commandes provenant du système applicatif ;
+- il renvoie éventuellement des commandes vers les motes via ESP-NOW.
+
+### 3.3 Hypothèses sur les données collectées
+
+Les données manipulées par le système peuvent inclure :
+
+- l’identifiant pseudonymisé de la balise BLE ;
+- le RSSI de la détection BLE ;
+- l’horodatage ;
+- l’adresse MAC du nœud détecteur ;
+- l’identifiant de la zone ;
+- le nombre de sauts vers le Sink ;
+- des mesures locales éventuelles, comme la température ou l’humidité.
+
+### 3.4 Hypothèses sur le routage
+
+Le projet prévoit un routage défini à l’avance à partir d’une matrice d’adresses MAC.
+
+Chaque nœud connaît :
+
+- sa propre adresse MAC ;
+- l’adresse MAC du Sink ;
+- le prochain saut vers le Sink ;
+- son nombre de sauts dans la topologie.
+
+Ce routage est considéré comme **statique** dans la première version du système.
+
+### 3.5 Hypothèses sur l’exploitation des données
+
+Les données centralisées sont exploitées sur un site web. Cette interface doit permettre :
+
+- la consultation des événements reçus ;
+- l’affichage de l’état des nœuds ;
+- l’analyse des parcours ;
+- la visualisation des mesures et événements ;
+- l’exploitation des données en temps quasi réel ou différé.
+
+---
+
+## 4. Architecture générale du système
+
+L’architecture du système repose sur une séparation en couches fonctionnelles.
+
+### 4.1 Vue d’ensemble
+
+```text
+[Balise BLE patient]
+        |
+        v
+[ESP32 Mote de zone] --ESP-NOW--> [ESP32 relai éventuel] --ESP-NOW--> [ESP32 Sink]
+                                                                  |
+                                                                  v
+                                                               [MQTT]
+                                                                  |
+                                                                  v
+                                         [Collecte / Base de données / Site web]
