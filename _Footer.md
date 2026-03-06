@@ -167,6 +167,7 @@ Les données collectées sont stockées, exploitées et affichées via un site w
 [Collecte / stockage / site web]
         ↓
 [Professionnel de santé]
+
 ### 2.7 Résultat attendu
 
 Le résultat attendu est un système capable de fournir une vision exploitable du parcours patient à l’échelle des zones de l’établissement.
