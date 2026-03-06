@@ -155,18 +155,6 @@ Les données collectées sont stockées, exploitées et affichées via un site w
 
 ### 2.6 Schéma fonctionnel simplifié
 
-```text
-[Balise BLE patient]
-        ↓
-[ESP32 Mote de zone]
-        ↓
-[Relais éventuel ESP-NOW]
-        ↓
-[ESP32 Sink]
-        ↓
-[Collecte / stockage / site web]
-        ↓
-[Professionnel de santé]```
 
 ### 2.7 Résultat attendu
 
@@ -251,15 +239,3 @@ Les données centralisées sont exploitées sur un site web. Cette interface doi
 L’architecture du système repose sur une séparation en couches fonctionnelles.
 
 ### 4.1 Vue d’ensemble
-
-```text
-[Balise BLE patient]
-        |
-        v
-[ESP32 Mote de zone] --ESP-NOW--> [ESP32 relai éventuel] --ESP-NOW--> [ESP32 Sink]
-                                                                  |
-                                                                  v
-                                                               [MQTT]
-                                                                  |
-                                                                  v
-                                         [Collecte / Base de données / Site web]
