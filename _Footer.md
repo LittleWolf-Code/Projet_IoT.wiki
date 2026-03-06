@@ -239,3 +239,141 @@ Les données centralisées sont exploitées sur un site web. Cette interface doi
 L’architecture du système repose sur une séparation en couches fonctionnelles.
 
 ### 4.1 Vue d’ensemble
+
+### 4.2 Composants principaux
+
+#### Balise BLE patient
+
+La balise BLE est portée par le patient. Elle émet périodiquement un identifiant radio détectable par les motes ESP32 situés à proximité.
+
+#### Mote ESP32
+
+Le mote est un nœud fixe de terrain. Il peut assurer plusieurs fonctions :
+
+- scan BLE ;
+- acquisition de données locales ;
+- émission de données via ESP-NOW ;
+- relais de trames d’autres motes ;
+- réception de commandes depuis le Sink.
+
+#### Sink ESP32
+
+Le Sink est une passerelle locale entre le réseau ESP-NOW et le système central. Il :
+
+- reçoit les trames des motes ;
+- traduit les données dans un format exploitable par le système applicatif ;
+- publie les données vers MQTT ;
+- reçoit des commandes applicatives ;
+- renvoie des commandes vers les motes via ESP-NOW.
+
+#### Système central
+
+Le système central comprend :
+
+- le broker MQTT ou équivalent ;
+- le service de collecte ;
+- la base de données ;
+- le site web de visualisation.
+
+### 4.3 Rôle du site web
+
+Le site web constitue l’interface de consultation des données pour les professionnels de santé habilités.
+
+Il doit permettre :
+
+- d’afficher les événements remontés par les nœuds ;
+- de consulter l’état des motes ;
+- de visualiser les dernières positions connues par zone ;
+- d’explorer les historiques ;
+- d’exploiter les indicateurs de flux.
+
+---
+
+## 5. Topologie réseau proposée
+
+La topologie observée dans les schémas et captures correspond à une architecture de type arbre à deux niveaux.
+
+### 5.1 Schéma logique de topologie
+
+### 5.2 Interprétation des rôles
+
+- **Sink** : passerelle centrale
+- **M0, M1, M2** : routeurs de premier niveau
+- **M3, M4, M5, M6** : nœuds feuilles
+
+### 5.3 Table logique des nœuds
+
+| Nœud | Rôle | Next hop vers Sink | Nombre de sauts |
+|------|------|--------------------|-----------------|
+| Sink | Gateway | - | 0 |
+| M0 | Router | Sink | 1 |
+| M1 | Router | Sink | 1 |
+| M2 | Router | Sink | 1 |
+| M3 | Leaf | M0 | 2 |
+| M4 | Leaf | M0 | 2 |
+| M5 | Leaf | M1 | 2 |
+| M6 | Leaf | M2 | 2 |
+
+### 5.4 Avantages de cette topologie
+
+- simplicité de compréhension ;
+- déploiement progressif possible ;
+- limitation du nombre de sauts ;
+- meilleure lisibilité pour les tests.
+
+### 5.5 Limites de cette topologie
+
+- dépendance aux nœuds routeurs ;
+- faible tolérance aux pannes dans une version strictement statique ;
+- nécessité de reconfigurer le routage si un nœud change de position logique.
+
+---
+
+## 6. Rôles détaillés des composants
+
+### 6.1 Mote
+
+Le mote est un **ESP32 capteur / actionneur**.
+
+#### Ce qu’il envoie
+
+Les données envoyées au Sink, directement ou via d’autres motes, peuvent inclure :
+
+- température ;
+- humidité ;
+- horodatage ;
+- adresse MAC ;
+- informations BLE détectées ;
+- nombre de sauts.
+
+#### Ce qu’il reçoit
+
+Le mote peut recevoir depuis le Sink des commandes telles que :
+
+- ON / OFF ;
+- LED ;
+- activation ou désactivation d’une fonction ;
+- paramètres simples.
+
+#### Ce qu’il ne fait pas
+
+- pas de client MQTT ;
+- pas d’accès Internet direct.
+
+### 6.2 Sink
+
+Le Sink est un **ESP32 passerelle**.
+
+#### Ce qu’il reçoit
+
+- les données des motes via ESP-NOW ;
+- les commandes provenant du système applicatif via MQTT.
+
+#### Ce qu’il envoie
+
+- les données reçues vers MQTT ;
+- les commandes vers les motes via ESP-NOW.
+
+#### Schéma simplifié
+
+<img width="1536" height="1024" alt="a23da6515a3e1cae3521b0b94a5d1f2d78c6f975a4cc62cd9467fd8ba158369c" src="https://github.com/user-attachments/assets/121a66ab-ff30-43ec-a274-5aa26c441714" />
