@@ -155,12 +155,7 @@ Les données collectées sont stockées, exploitées et affichées via un site w
 <img width="1178" height="779" alt="image" src="https://github.com/user-attachments/assets/c341ad18-d386-46a3-9783-1945a0f86f3f" />
 <img width="1126" height="737" alt="image" src="https://github.com/user-attachments/assets/67c69971-bba9-4099-8e6e-b65af4298954" />
 
-
-# Système de suivi du parcours patient par zones — Wiki technique
-
----
-
-## 2.7 Résultat attendu
+## 2.6 Résultat attendu
 
 Le résultat attendu est un système capable de fournir une vision exploitable du parcours patient à l'échelle des zones de l'établissement.
 
