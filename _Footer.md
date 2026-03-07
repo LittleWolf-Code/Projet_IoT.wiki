@@ -243,8 +243,6 @@ Les données centralisées sont exploitées sur un site web. Cette interface doi
 L'architecture du système repose sur une séparation en couches fonctionnelles.
 
 ### 4.1 Vue d'ensemble
-<img width="1116" height="882" alt="image" src="https://github.com/user-attachments/assets/7f5b5938-2a93-4f91-a0a9-b6c78214b203" />
-
 
 ```
 [Balise BLE patient]
@@ -406,8 +404,6 @@ Le Sink est un ESP32 passerelle.
 ```
 Mote <-> Sink <-> MQTT
 ```
-<img width="1369" height="406" alt="image" src="https://github.com/user-attachments/assets/dfd34fc5-abc9-4004-a43f-7412d8c91366" />
-
 ---
 
 ## 7. Scénarios de fonctionnement identifiés
