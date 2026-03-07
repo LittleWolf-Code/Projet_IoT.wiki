@@ -406,6 +406,7 @@ Le Sink est un ESP32 passerelle.
 ```
 Mote <-> Sink <-> MQTT
 ```
+<img width="1369" height="406" alt="image" src="https://github.com/user-attachments/assets/dfd34fc5-abc9-4004-a43f-7412d8c91366" />
 
 ---
 
