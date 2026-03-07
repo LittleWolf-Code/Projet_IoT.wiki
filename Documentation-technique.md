@@ -152,8 +152,8 @@ Le Sink ESP32 reçoit les messages envoyés par les motes via ESP-NOW. Il centra
 #### Couche applicative
 
 Les données collectées sont stockées, exploitées et affichées via un site web accessible aux professionnels de santé habilités.
-<img width="1178" height="779" alt="image" src="https://github.com/user-attachments/assets/c341ad18-d386-46a3-9783-1945a0f86f3f" />
-<img width="1126" height="737" alt="image" src="https://github.com/user-attachments/assets/67c69971-bba9-4099-8e6e-b65af4298954" />
+
+<img width="960" height="1025" alt="architecture_iot" src="https://github.com/user-attachments/assets/800d755f-24d8-4102-8f3e-182908d82199" />
 
 ## 2.6 Résultat attendu
 
