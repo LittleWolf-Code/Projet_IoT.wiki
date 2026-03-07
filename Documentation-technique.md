@@ -305,12 +305,60 @@ Il doit permettre :
 - d'exploiter les indicateurs de flux.
 
 ---
+## 5. Architecture matérielle
+L’infrastructure matérielle est composée des éléments suivants :
 
-## 5. Topologie réseau proposée
+**Balises BLE**
+* portées par les patients
+* diffusion d’un identifiant pseudonymisé
+* faible consommation énergétique
+
+**Nœuds ESP32 (motes)**
+* scan BLE
+* communication ESP-NOW
+* collecte de données environnementales
+
+**Sink ESP32**
+* passerelle entre le réseau WSN et le serveur
+* publication des données vers MQTT
+
+**Serveur applicatif**
+* stockage des données
+* analyse des parcours
+* interface web pour les professionnels de santé
+
+### 5.1 Implantation logique des nœuds
+
+L'implantation des nœuds doit suivre la logique des zones de prise en charge de l'établissement.
+
+Chaque mote ESP32 est associé à une zone physique identifiable, par exemple :
+
+- hall d'accueil ;
+- salle d'attente ;
+- couloir ;
+- service de consultation ;
+- zone d'examen ;
+- zone d'hospitalisation.
+
+Le positionnement des motes doit viser :
+
+- une couverture radio suffisante des zones à observer ;
+- une limitation des zones d'ombre ;
+- une bonne stabilité de réception BLE ;
+- une continuité de remontée ESP-NOW jusqu'au Sink.
+
+Le déploiement physique devra être validé sur site, en tenant compte :
+
+- des murs et cloisons ;
+- du mobilier ;
+- des flux de circulation ;
+- des sources potentielles d'interférences radio.
+
+## 6. Topologie réseau proposée
 
 La topologie observée dans les schémas et captures correspond à une architecture de type arbre à deux niveaux.
 
-### 5.1 Schéma logique de topologie
+### 6.1 Schéma logique de topologie
 
 ```
              Sink (S)
@@ -320,13 +368,13 @@ La topologie observée dans les schémas et captures correspond à une architect
       M3   M4    M5      M6
 ```
 
-### 5.2 Interprétation des rôles
+### 6.2 Interprétation des rôles
 
 - **Sink** : passerelle centrale
 - **M0, M1, M2** : routeurs de premier niveau
 - **M3, M4, M5, M6** : nœuds feuilles
 
-### 5.3 Table logique des nœuds
+### 6.3 Table logique des nœuds
 
 | Nœud | Rôle    | Next hop vers Sink | Nombre de sauts |
 |------|---------|-------------------|-----------------|
@@ -339,14 +387,14 @@ La topologie observée dans les schémas et captures correspond à une architect
 | M5   | Leaf    | M1                | 2               |
 | M6   | Leaf    | M2                | 2               |
 
-### 5.4 Avantages de cette topologie
+### 6.4 Avantages de cette topologie
 
 - simplicité de compréhension ;
 - déploiement progressif possible ;
 - limitation du nombre de sauts ;
 - meilleure lisibilité pour les tests.
 
-### 5.5 Limites de cette topologie
+### 6.5 Limites de cette topologie
 
 - dépendance aux nœuds routeurs ;
 - faible tolérance aux pannes dans une version strictement statique ;
@@ -354,9 +402,9 @@ La topologie observée dans les schémas et captures correspond à une architect
 
 ---
 
-## 6. Rôles détaillés des composants
+## 7. Rôles détaillés des composants
 
-### 6.1 Mote
+### 7.1 Mote
 
 Le mote est un ESP32 capteur / actionneur.
 
@@ -385,7 +433,7 @@ Le mote peut recevoir depuis le Sink des commandes telles que :
 - pas de client MQTT ;
 - pas d'accès Internet direct.
 
-### 6.2 Sink
+### 7.2 Sink
 
 Le Sink est un ESP32 passerelle.
 
@@ -406,9 +454,9 @@ Mote <-> Sink <-> MQTT
 ```
 ---
 
-## 7. Scénarios de fonctionnement identifiés
+## 8. Scénarios de fonctionnement identifiés
 
-### 7.1 Séance 1
+### 8.1 Séance 1
 
 ```
 MQTT <- Sink <-> M1 <-> M2
@@ -420,7 +468,7 @@ Dans cette configuration :
 - M2 communique via M1 ;
 - le Sink publie ensuite les données vers MQTT.
 
-### 7.2 Séance 2
+### 8.2 Séance 2
 
 ```
 M1 <-> M2 <-> Sink <-> MQTT
@@ -432,7 +480,7 @@ Dans cette configuration :
 - M2 joue le rôle de relais ;
 - le Sink centralise puis publie vers MQTT.
 
-### 7.3 Besoin principal à réaliser
+### 8.3 Besoin principal à réaliser
 
 Le besoin technique à mettre en œuvre est le suivant :
 
@@ -454,11 +502,11 @@ Mote -> Mote -> ... -> Mote -> Sink
 
 ---
 
-## 8. Flux de données
+## 9. Flux de données
 
 Le système comporte plusieurs flux distincts.
 
-### 8.1 Flux de détection BLE
+### 9.1 Flux de détection BLE
 
 ```
 Balise BLE patient
@@ -476,7 +524,7 @@ Système central
    -> affichage web
 ```
 
-### 8.2 Flux de télémétrie locale
+### 9.2 Flux de télémétrie locale
 
 ```
 Capteur local sur mote
@@ -492,7 +540,7 @@ Interface web
    -> visualisation
 ```
 
-### 8.3 Flux descendant de commande
+### 9.3 Flux descendant de commande
 
 ```
 Interface applicative
@@ -505,7 +553,7 @@ Mote cible
    -> exécution de la commande
 ```
 
-### 8.4 Flux de supervision
+### 9.4 Flux de supervision
 
 ```
 Mote
@@ -518,11 +566,11 @@ Système central
 
 ---
 
-## 9. Routage statique par matrice MAC
+## 10. Routage statique par matrice MAC
 
 Le système repose sur un routage défini à l'avance à partir d'une table de correspondance entre adresses MAC et prochain saut.
 
-### 9.1 Principe
+### 10.1 Principe
 
 Chaque nœud possède localement une configuration indiquant :
 
@@ -532,7 +580,7 @@ Chaque nœud possède localement une configuration indiquant :
 - le nombre de sauts estimé ;
 - éventuellement la liste de ses enfants.
 
-### 9.2 Exemple de structure logique
+### 10.2 Exemple de structure logique
 
 ```
 - ma_mac
@@ -543,20 +591,20 @@ Chaque nœud possède localement une configuration indiquant :
 - child_list
 ```
 
-### 9.3 Avantages
+### 10.3 Avantages
 
 - configuration simple ;
 - comportement prévisible ;
 - facilité de validation pendant la phase prototype ;
 - bonne lisibilité pour les démonstrations et les essais.
 
-### 9.4 Inconvénients
+### 10.4 Inconvénients
 
 - faible souplesse en cas de perte d'un routeur ;
 - nécessité de mettre à jour la matrice si la topologie change ;
 - absence d'adaptation dynamique aux variations radio.
 
-### 9.5 Recommandations minimales
+### 10.5 Recommandations minimales
 
 Pour sécuriser le fonctionnement, il est recommandé d'ajouter :
 
@@ -568,11 +616,11 @@ Pour sécuriser le fonctionnement, il est recommandé d'ajouter :
 
 ---
 
-## 10. Structure des messages
+## 11. Structure des messages
 
 Deux grandes familles de messages sont nécessaires.
 
-### 10.1 Message de télémétrie mote
+### 11.1 Message de télémétrie mote
 
 ```json
 {
@@ -587,7 +635,7 @@ Deux grandes familles de messages sont nécessaires.
 }
 ```
 
-### 10.2 Message de détection BLE
+### 11.2 Message de détection BLE
 
 ```json
 {
@@ -604,7 +652,7 @@ Deux grandes familles de messages sont nécessaires.
 }
 ```
 
-### 10.3 Message MQTT
+### 11.3 Message MQTT
 
 ```json
 {
@@ -619,7 +667,7 @@ Deux grandes familles de messages sont nécessaires.
 }
 ```
 
-### 10.4 Topic MQTT possible
+### 11.4 Topic MQTT possible
 
 ```
 hospital/patient_tracking/<zone_id>/<node_mac>
@@ -627,7 +675,7 @@ hospital/patient_tracking/<zone_id>/<node_mac>
 
 ---
 
-## 11. Fusion BLE + mote
+## 12. Fusion BLE + mote
 
 L'un des objectifs du projet est d'intégrer sur un même ESP32 :
 
@@ -635,7 +683,7 @@ L'un des objectifs du projet est d'intégrer sur un même ESP32 :
 - la fonction de détection BLE ;
 - la fonction de relais ESP-NOW.
 
-### 11.1 Principe de fusion
+### 12.1 Principe de fusion
 
 Chaque mote peut :
 
@@ -644,7 +692,7 @@ Chaque mote peut :
 - encapsuler ces données dans des messages homogènes ;
 - transmettre ces messages via ESP-NOW vers le Sink.
 
-### 11.2 Intérêt
+### 12.2 Intérêt
 
 Cette fusion permet :
 
@@ -653,7 +701,7 @@ Cette fusion permet :
 - d'avoir un nœud unique par zone ;
 - de centraliser la logique embarquée.
 
-### 11.3 Points d'attention
+### 12.3 Points d'attention
 
 La coexistence entre BLE et Wi-Fi / ESP-NOW sur ESP32 doit être validée expérimentalement.
 
@@ -665,7 +713,7 @@ Les risques à surveiller sont :
 - surcharge mémoire ;
 - instabilité sur longue durée.
 
-### 11.4 Validation nécessaire
+### 12.4 Validation nécessaire
 
 Il faudra tester :
 
@@ -676,15 +724,15 @@ Il faudra tester :
 
 ---
 
-## 12. Collecte, base de données et affichage
+## 13. Collecte, base de données et affichage
 
-### 12.1 Chaîne de collecte
+### 13.1 Chaîne de collecte
 
 ```
 ESP32 mote -> ESP-NOW -> Sink -> MQTT -> service de collecte -> base de données -> site web
 ```
 
-### 12.2 Données à enregistrer
+### 13.2 Données à enregistrer
 
 **Détections BLE**
 
@@ -705,7 +753,7 @@ ESP32 mote -> ESP-NOW -> Sink -> MQTT -> service de collecte -> base de données
 - nombre de sauts ;
 - état du nœud.
 
-### 12.3 Exemple de tables logiques
+### 13.3 Exemple de tables logiques
 
 **Table `ble_detections`**
 
@@ -745,7 +793,7 @@ ESP32 mote -> ESP-NOW -> Sink -> MQTT -> service de collecte -> base de données
 | parent_mac | MAC du nœud parent          |
 | status     | État du nœud                |
 
-### 12.4 Affichage attendu sur le site web
+### 13.4 Affichage attendu sur le site web
 
 Le site web doit permettre :
 
@@ -759,23 +807,23 @@ Le site web doit permettre :
 
 ---
 
-## 13. Visualisations recommandées
+## 14. Visualisations recommandées
 
-### 13.1 Visualisations en temps quasi réel
+### 14.1 Visualisations en temps quasi réel
 
 - dernière zone détectée pour une balise ;
 - dernier nœud actif ;
 - événements reçus récemment ;
 - disponibilité des motes.
 
-### 13.2 Visualisations historiques
+### 14.2 Visualisations historiques
 
 - chronologie du parcours d'un patient pseudonymisé ;
 - temps passé par zone ;
 - nombre de passages par service ;
 - occupation ou fréquentation estimée par zone.
 
-### 13.3 Visualisations techniques
+### 14.3 Visualisations techniques
 
 - RSSI par zone ;
 - nombre de sauts ;
@@ -785,9 +833,9 @@ Le site web doit permettre :
 
 ---
 
-## 14. Choix techniques retenus
+## 15. Choix techniques retenus
 
-### 14.1 Choix de l'ESP32
+### 15.1 Choix de l'ESP32
 
 L'ESP32 est retenu car il permet :
 
@@ -797,7 +845,7 @@ L'ESP32 est retenu car il permet :
 - une large disponibilité ;
 - un prototypage rapide.
 
-### 14.2 Choix d'ESP-NOW
+### 15.2 Choix d'ESP-NOW
 
 ESP-NOW est utilisé pour :
 
@@ -806,7 +854,7 @@ ESP-NOW est utilisé pour :
 - l'absence de besoin d'infrastructure Wi-Fi classique entre les motes ;
 - son adaptation aux échanges locaux courts.
 
-### 14.3 Choix du Sink comme passerelle unique
+### 15.3 Choix du Sink comme passerelle unique
 
 Le Sink centralise :
 
@@ -816,7 +864,7 @@ Le Sink centralise :
 
 Ce choix simplifie l'architecture et clarifie les responsabilités.
 
-### 14.4 Choix d'un site web de consultation
+### 15.4 Choix d'un site web de consultation
 
 Le site web permet :
 
@@ -825,7 +873,7 @@ Le site web permet :
 - une consultation adaptée aux professionnels de santé ;
 - une intégration avec une base de données et des graphiques.
 
-### 14.5 Choix du routage statique en première phase
+### 15.5 Choix du routage statique en première phase
 
 Le routage statique est adapté à une première version car il permet :
 
@@ -836,9 +884,9 @@ Le routage statique est adapté à une première version car il permet :
 
 ---
 
-## 15. Limites identifiées
+## 16. Limites identifiées
 
-### 15.1 Limites du BLE pour la localisation
+### 16.1 Limites du BLE pour la localisation
 
 Le BLE ne permet pas à lui seul une géolocalisation précise au mètre.
 
@@ -852,7 +900,7 @@ Le RSSI peut varier selon :
 
 La solution doit donc être considérée comme un système de **détection de présence par zone**, et non comme un système de géolocalisation fine.
 
-### 15.2 Limites du routage statique
+### 16.2 Limites du routage statique
 
 Le routage statique présente plusieurs limites :
 
@@ -860,7 +908,7 @@ Le routage statique présente plusieurs limites :
 - reconfiguration manuelle si la topologie change ;
 - absence d'adaptation automatique en cas de panne ou de variation radio.
 
-### 15.3 Limites de coexistence radio
+### 16.3 Limites de coexistence radio
 
 L'usage simultané de BLE et ESP-NOW sur le même ESP32 peut entraîner :
 
@@ -869,7 +917,7 @@ L'usage simultané de BLE et ESP-NOW sur le même ESP32 peut entraîner :
 - des pertes de messages ;
 - une consommation plus élevée.
 
-### 15.4 Limites de robustesse 24/7
+### 16.4 Limites de robustesse 24/7
 
 Le fonctionnement continu impose :
 
@@ -879,11 +927,30 @@ Le fonctionnement continu impose :
 - des tests de stabilité sur longue durée ;
 - une stratégie de maintenance.
 
+### 16.5 Limites de tolérance aux pannes
+
+Dans sa version actuelle, l'architecture reste partiellement dépendante :
+
+- du bon fonctionnement du Sink ;
+- de la disponibilité des routeurs intermédiaires ;
+- de la stabilité des liaisons radio entre nœuds.
+
+En cas de panne d'un routeur ou du Sink, une partie des données peut ne plus remonter correctement vers la couche applicative.
+
+La solution n'intègre pas encore, dans cette première version :
+
+- de bascule automatique vers un autre chemin ;
+- de redondance complète du Sink ;
+- de mécanisme de re-routage dynamique ;
+- de reprise transparente après perte d'un nœud critique.
+
+Cette limite devra être prise en compte dans les phases ultérieures d'amélioration du système.
+
 ---
 
-## 16. Sécurité et confidentialité
+## 17. Sécurité et confidentialité
 
-### 16.1 Principes généraux
+### 17.1 Principes généraux
 
 Le système doit respecter les principes suivants :
 
@@ -893,7 +960,7 @@ Le système doit respecter les principes suivants :
 - séparation entre identité civile et identifiant technique ;
 - sécurisation des échanges applicatifs.
 
-### 16.2 Mesures recommandées
+### 17.2 Mesures recommandées
 
 - ne jamais diffuser d'identité nominative dans les messages BLE ;
 - utiliser des identifiants techniques pseudonymisés ;
@@ -902,7 +969,7 @@ Le système doit respecter les principes suivants :
 - utiliser un chiffrement côté infrastructure IP lorsque possible ;
 - segmenter le réseau technique.
 
-### 16.3 Point de vigilance
+### 17.3 Point de vigilance
 
 La conformité réglementaire complète nécessite une validation institutionnelle, notamment sur les aspects :
 
@@ -913,9 +980,9 @@ La conformité réglementaire complète nécessite une validation institutionnel
 
 ---
 
-## 17. Protocole de test et de validation
+## 18. Protocole de test et de validation
 
-### 17.1 Tests de portée ESP-NOW
+### 18.1 Tests de portée ESP-NOW
 
 Les tests doivent mesurer :
 
@@ -925,7 +992,7 @@ Les tests doivent mesurer :
 - la latence selon le nombre de sauts ;
 - la stabilité de la liaison.
 
-### 17.2 Tests de portée BLE
+### 18.2 Tests de portée BLE
 
 Les tests doivent mesurer :
 
@@ -935,7 +1002,7 @@ Les tests doivent mesurer :
 - l'effet des obstacles ;
 - la fréquence de détection.
 
-### 17.3 Tests de coexistence BLE + ESP-NOW
+### 18.3 Tests de coexistence BLE + ESP-NOW
 
 Les tests doivent vérifier :
 
@@ -945,7 +1012,7 @@ Les tests doivent vérifier :
 - l'impact sur les ressources système ;
 - la stabilité sur plusieurs heures ou jours.
 
-### 17.4 Tests fonctionnels
+### 18.4 Tests fonctionnels
 
 Les scénarios de validation doivent inclure :
 
@@ -956,7 +1023,7 @@ Les scénarios de validation doivent inclure :
 - reprise après redémarrage ;
 - commande descendante depuis le système central.
 
-### 17.5 Tests de supervision
+### 18.5 Tests de supervision
 
 Il faut vérifier :
 
@@ -967,9 +1034,9 @@ Il faut vérifier :
 
 ---
 
-## 18. Schémas d'architecture et de flux
+## 19. Schémas d'architecture et de flux
 
-### 18.1 Schéma global
+### 19.1 Schéma global
 
 ```
           +----------------------+
@@ -1000,13 +1067,13 @@ Il faut vérifier :
       +-----------------------------------+
 ```
 
-### 18.2 Schéma de remontée BLE
+### 19.2 Schéma de remontée BLE
 
 ```
 [Tag BLE] -> [Mote scanner] -> [Routeur intermédiaire] -> [Sink] -> [MQTT] -> [Base] -> [Site web]
 ```
 
-### 18.3 Schéma de commande descendante
+### 19.3 Schéma de commande descendante
 
 ```
 [Site web / application] -> [MQTT] -> [Sink] -> [Mote cible] -> [Action locale]
@@ -1024,9 +1091,9 @@ Il faut vérifier :
 
 ---
 
-## 19. Plan d'évolution proposé
+## 20. Plan d'évolution proposé
 
-### 19.1 Phase 1 — Prototype
+### 20.1 Phase 1 — Prototype
 
 - mise en place du Sink ;
 - déploiement de quelques motes ;
@@ -1035,7 +1102,7 @@ Il faut vérifier :
 - publication MQTT ;
 - affichage simple.
 
-### 19.2 Phase 2 — Validation terrain
+### 20.2 Phase 2 — Validation terrain
 
 - tests de portée ;
 - calibration des zones ;
@@ -1043,7 +1110,7 @@ Il faut vérifier :
 - tableaux de bord ;
 - validation des parcours patients.
 
-### 19.3 Phase 3 — Renforcement
+### 20.3 Phase 3 — Renforcement
 
 - amélioration de la sécurité ;
 - supervision avancée ;
@@ -1051,9 +1118,23 @@ Il faut vérifier :
 - gestion de maintenance ;
 - amélioration de l'interface de consultation.
 
+### 20.4 Phase 4 — Exploitation et maintenance
+
+Cette phase vise à préparer une exploitation plus durable du système.
+
+Elle peut inclure :
+
+- la formalisation d'une procédure de maintenance ;
+- la mise à jour logicielle des nœuds ;
+- l'amélioration de la tolérance aux pannes ;
+- la documentation d'exploitation pour l'équipe technique ;
+- la préparation d'un support technique en cas d'incident.
+
+L'objectif est de faire évoluer le prototype vers une solution plus stable, maintenable et exploitable en environnement réel.
+
 ---
 
-## 20. Conclusion
+## 21. Conclusion
 
 L'architecture proposée, fondée sur BLE + ESP32 + ESP-NOW + Sink + site web, constitue une solution cohérente pour un système de suivi du parcours patient par zones.
 
@@ -1074,7 +1155,7 @@ Les points principaux à consolider pour la suite sont :
 
 ---
 
-## 21. Questions ouvertes
+## 22. Questions ouvertes
 
 Les points suivants restent à préciser dans les prochaines versions du wiki :
 
