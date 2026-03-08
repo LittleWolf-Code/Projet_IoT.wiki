@@ -420,7 +420,6 @@ Le mote peut recevoir depuis le Sink des commandes telles que :
 
 - ON / OFF ;
 - LED ;
-- activation ou désactivation d'une fonction ;
 - paramètres simples.
 
 **Ce qu'il ne fait pas**
