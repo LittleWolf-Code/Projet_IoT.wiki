@@ -980,8 +980,8 @@ La conformité réglementaire complète nécessite une validation institutionnel
 
 Les tests doivent mesurer :
 
-- la portée maximale en visibilité directe ;
-- la portée en présence de murs ou de portes ;
+- la portée maximale ; dans notre cas, nous avons détecté un ESP32 jusqu’à environ 50 m, depuis la salle 104 jusqu’au hall de l’école ;
+- la portée en présence de murs ou de portes ; dans notre cas, nous détectons correctement un ESP32 situé à l’étage inférieur ;
 - le taux de réussite de transmission ;
 - la latence selon le nombre de sauts ;
 - la stabilité de la liaison.
@@ -1006,6 +1006,7 @@ Les tests doivent vérifier :
 - l'impact sur les ressources système ;
 - la stabilité sur plusieurs heures ou jours.
 
+
 ### 18.4 Tests fonctionnels
 
 Les scénarios de validation doivent inclure :
@@ -1026,6 +1027,7 @@ Il faut vérifier :
 - la cohérence entre données reçues et données stockées ;
 - la continuité de la chaîne de collecte.
 
+un filtrage a été implémenté sur les ESP32 afin de ne remonter que les périphériques BLE correspondant à un nom précis, ici « reseau1 ». Cela démontre la capacité du système à identifier et filtrer uniquement les balises BLE des patients ciblés.
 ---
 
 ## 19. Schémas d'architecture et de flux
@@ -1098,9 +1100,8 @@ Il faut vérifier :
 
 ### 20.2 Phase 2 — Validation terrain
 
-- tests de portée ;
+- tests de portée et d'obstacles ;
 - calibration des zones ;
-- intégration base de données ;
 - tableaux de bord ;
 - validation des parcours patients.
 
@@ -1147,17 +1148,3 @@ Les points principaux à consolider pour la suite sont :
 - la qualification en environnement hospitalier réel ;
 - la sécurisation complète de la chaîne de traitement.
 
----
-
-## 22. Questions ouvertes
-
-Les points suivants restent à préciser dans les prochaines versions du wiki :
-
-1. Le suivi attendu doit-il rester limité à une logique de zones, ou viser une localisation plus fine ?
-2. Le modèle exact des balises patient est-il déjà choisi ?
-3. Le Sink publie-t-il vers MQTT en Wi-Fi ou via un autre mécanisme ?
-4. Quelle base de données sera retenue pour l'exploitation ?
-5. Quelle technologie sera retenue pour le site web ?
-6. Faut-il prévoir un Sink de secours ?
-7. Le routage restera-t-il statique ou évoluera-t-il vers un routage adaptatif ?
-8. Quels indicateurs devront être affichés en priorité pour les professionnels de santé ?
